@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <div class="glass-card">
+            <h1>EduPredict AI</h1>
+            <p class="subtitle">Intelligent Final Score Forecasting</p>
+            
+            <form id="predictForm">
+                <div class="form-group">
+                    <label for="attendance">Attendance (%)</label>
+                    <input type="number" id="attendance" placeholder="Ex: 85" min="0" max="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quiz">Quiz Score (out of 20)</label>
+                    <input type="number" id="quiz" placeholder="Ex: 15" min="0" max="20" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignment">Assignment Score (out of 20)</label>
+                    <input type="number" id="assignment" placeholder="Ex: 18" min="0" max="20" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mid">Mid Exam Score (out of 30)</label>
+                    <input type="number" id="mid" placeholder="Ex: 25" min="0" max="30" required>
+                </div>
+                
+                <button type="submit" id="submitBtn">
+                    <span id="btnText">Predict Final Score</span>
+                    <div class="loader" id="loader"></div>
+                </button>
+            </form>
+
+            <div class="result-container" id="resultContainer">
+                <p class="result-label">Predicted Final Exam Score</p>
+                <p class="result-value" id="predictedScore">0.0</p>
+                <p class="subtitle" id="statusMessage" style="margin-top: 10px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+            const resultContainer = document.getElementById('resultContainer');
+            const predictedScore = document.getElementById('predictedScore');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            // Show loader
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            const data = {
+                attendance: document.getElementById('attendance').value,
+                quiz: document.getElementById('quiz').value,
+                assignment: document.getElementById('assignment').value,
+                mid: document.getElementById('mid').value
+            };
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    predictedScore.innerText = result.prediction;
+                    resultContainer.style.display = 'block';
+                    
+                    // Logic for status message
+                    if (result.prediction >= 85) statusMessage.innerText = "Excellent! Keep it up.";
+                    else if (result.prediction >= 70) statusMessage.innerText = "Good performance.";
+                    else if (result.prediction >= 50) statusMessage.innerText = "Satisfactory. Could improve.";
+                    else statusMessage.innerText = "Risk alert. Early intervention needed.";
+                } else {
+                    alert('Error: ' + (result.error || 'Something went wrong'));
+                }
+            } catch (error) {
+                alert('Connection error. Is the server running?');
+            } finally {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
