@@ -14,8 +14,9 @@ def train_models():
     print("Loading data...")
     df = pd.read_csv('data/student_performance.csv')
     
-    # Preprocessing: Handle missing values
+    # Preprocessing: Map Gender to numeric and handle missing values
     print("Preprocessing data...")
+    df['Gender'] = df['Gender'].map({'M': 1, 'F': 0})
     df = df.fillna(df.median())
     
     # Split features and target

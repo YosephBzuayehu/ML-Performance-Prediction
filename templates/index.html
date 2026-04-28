@@ -3,105 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Performance Predictor</title>
+    <title>PredictStream | Student Performance AI</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
 
-    <div class="container">
-        <div class="glass-card">
-            <h1>EduPredict AI</h1>
-            <p class="subtitle">Intelligent Final Score Forecasting</p>
-            
-            <form id="predictForm">
-                <div class="form-group">
-                    <label for="attendance">Attendance (%)</label>
-                    <input type="number" id="attendance" placeholder="Ex: 85" min="0" max="100" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="quiz">Quiz Score (out of 20)</label>
-                    <input type="number" id="quiz" placeholder="Ex: 15" min="0" max="20" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="assignment">Assignment Score (out of 20)</label>
-                    <input type="number" id="assignment" placeholder="Ex: 18" min="0" max="20" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="mid">Mid Exam Score (out of 30)</label>
-                    <input type="number" id="mid" placeholder="Ex: 25" min="0" max="30" required>
-                </div>
-                
-                <button type="submit" id="submitBtn">
-                    <span id="btnText">Predict Final Score</span>
-                    <div class="loader" id="loader"></div>
-                </button>
-            </form>
+    <div class="main-wrapper">
+        <!-- Left Side: Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <img src="{{ url_for('static', filename='welcome.png') }}" alt="Student Portal" class="welcome-img">
+                <h1>Welcome To Student Performance Prediction</h1>
+                <p>Advanced AI-driven analysis to predict academic outcomes and optimize student success.</p>
+            </div>
+        </div>
 
-            <div class="result-container" id="resultContainer">
-                <p class="result-label">Predicted Final Exam Score</p>
-                <p class="result-value" id="predictedScore">0.0</p>
-                <p class="subtitle" id="statusMessage" style="margin-top: 10px;"></p>
+        <!-- Right Side: Form Container -->
+        <div class="container">
+            <!-- Stage 1: School Setup -->
+            <div id="setupStage" class="glass-card">
+                <h1>School Setup</h1>
+                <p class="subtitle">Configure your grading system and attendance rules.</p>
+                
+                <div class="form-group">
+                    <label>Minimum Required Attendance (%)</label>
+                    <input type="number" id="minAttendance" value="80">
+                </div>
+                
+                <div class="form-group">
+                    <label>Total Number of Classes</label>
+                    <input type="number" id="totalClasses" value="50">
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Max Quiz Score</label>
+                        <input type="number" id="maxQuiz" value="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Assignment Score</label>
+                        <input type="number" id="maxAssignment" value="20">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Max Mid Exam Score</label>
+                        <input type="number" id="maxMid" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Final Exam Score</label>
+                        <input type="number" id="maxFinal" value="100">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="goToPrediction()">
+                    Continue To Student Data
+                </button>
+            </div>
+
+            <!-- Stage 2: Prediction -->
+            <div id="predictStage" class="glass-card" style="display: none;">
+                <a href="#" class="back-link" onclick="goToSetup()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </a>
+                <h1>Predict Performance</h1>
+                <p class="subtitle">Enter student details for final score estimation.</p>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" value="18" min="15" max="30">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Classes Attended</label>
+                    <input type="number" id="classesAttended" placeholder="0" oninput="updateAttendanceBadge()">
+                    <div id="attendanceBadge" class="badge-success" style="display: none;">Calculated Attendance: 0%</div>
+                    <div id="attendanceError" class="badge-danger" style="display: none; font-size: 0.7rem; margin-top: 4px;"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Quiz Score</label>
+                        <input type="number" id="quizScore" placeholder="0" oninput="validateAll()">
+                        <div id="quizError" class="badge-danger" style="display: none; font-size: 0.7rem; margin-top: 4px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Assignment Score</label>
+                        <input type="number" id="assignmentScore" placeholder="0" oninput="validateAll()">
+                        <div id="assignmentError" class="badge-danger" style="display: none; font-size: 0.7rem; margin-top: 4px;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mid Exam Score</label>
+                    <input type="number" id="midScore" placeholder="0" oninput="validateAll()">
+                    <div id="midError" class="badge-danger" style="display: none; font-size: 0.7rem; margin-top: 4px;"></div>
+                </div>
+
+                <button id="predictBtn" class="btn btn-primary" onclick="predict()" disabled>
+                    Predict Final Score
+                    <svg id="predictIcon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <div id="predictLoader" class="loader" style="display: none;"></div>
+                </button>
+
+                <div id="resultCard" class="result-card" style="display: none;">
+                    <p class="result-label">Predicted Final Score</p>
+                    <div id="predictedScore" class="score-display">0.0</div>
+                    <p id="performanceLevel" class="performance-text"></p>
+                </div>
             </div>
         </div>
     </div>
 
-    <script>
-        document.getElementById('predictForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const btnText = document.getElementById('btnText');
-            const loader = document.getElementById('loader');
-            const resultContainer = document.getElementById('resultContainer');
-            const predictedScore = document.getElementById('predictedScore');
-            const statusMessage = document.getElementById('statusMessage');
-            
-            // Show loader
-            btnText.style.display = 'none';
-            loader.style.display = 'block';
-            resultContainer.style.display = 'none';
-            
-            const data = {
-                attendance: document.getElementById('attendance').value,
-                quiz: document.getElementById('quiz').value,
-                assignment: document.getElementById('assignment').value,
-                mid: document.getElementById('mid').value
-            };
-            
-            try {
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(data)
-                });
-                
-                const result = await response.json();
-                
-                if (result.status === 'success') {
-                    predictedScore.innerText = result.prediction;
-                    resultContainer.style.display = 'block';
-                    
-                    // Logic for status message
-                    if (result.prediction >= 85) statusMessage.innerText = "Excellent! Keep it up.";
-                    else if (result.prediction >= 70) statusMessage.innerText = "Good performance.";
-                    else if (result.prediction >= 50) statusMessage.innerText = "Satisfactory. Could improve.";
-                    else statusMessage.innerText = "Risk alert. Early intervention needed.";
-                } else {
-                    alert('Error: ' + (result.error || 'Something went wrong'));
-                }
-            } catch (error) {
-                alert('Connection error. Is the server running?');
-            } finally {
-                btnText.style.display = 'block';
-                loader.style.display = 'none';
-            }
-        });
-    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

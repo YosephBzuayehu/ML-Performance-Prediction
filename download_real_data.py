@@ -38,17 +38,20 @@ def download_and_prepare_dataset():
         # Original is 0-20, scale to 0-100
         df['Final_Score'] = (df['G3'] / 20) * 100
         
-        # Select only the required columns
-        final_df = df[['Attendance', 'Quiz_Score', 'Assignment_Score', 'Mid_Exam', 'Final_Score']]
+        # Select and prepare columns
+        final_df = df[['sex', 'age', 'Attendance', 'Quiz_Score', 'Assignment_Score', 'Mid_Exam', 'Final_Score']].copy()
         
-        # Handle outliers/zeros in final score (UCI uses 0 for those who dropped)
+        # Rename sex to Gender for clarity
+        final_df.rename(columns={'sex': 'Gender', 'age': 'Age'}, inplace=True)
+        
+        # Handle outliers/zeros in final score
         final_df = final_df[final_df['Final_Score'] > 0]
         
         os.makedirs('data', exist_ok=True)
         final_df.to_csv('data/student_performance.csv', index=False)
         
         print(f"Prepared 'real-world' dataset with {len(final_df)} samples.")
-        print("Columns: Attendance, Quiz_Score, Assignment_Score, Mid_Exam, Final_Score")
+        print("Columns: Gender, Age, Attendance, Quiz_Score, Assignment_Score, Mid_Exam, Final_Score")
         
     except Exception as e:
         print(f"Error: {e}")

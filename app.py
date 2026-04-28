@@ -33,13 +33,15 @@ def predict():
             
     try:
         data = request.json
+        gender = 1 if data['gender'] == 'Male' else 0
+        age = float(data['age'])
         attendance = float(data['attendance'])
         quiz = float(data['quiz'])
         assignment = float(data['assignment'])
         mid = float(data['mid'])
         
-        # Prepare input for prediction
-        features = np.array([[attendance, quiz, assignment, mid]])
+        # Prepare input for prediction (Gender, Age, Attendance, Quiz, Assignment, Mid)
+        features = np.array([[gender, age, attendance, quiz, assignment, mid]])
         features_scaled = scaler.transform(features)
         
         prediction = model.predict(features_scaled)[0]
